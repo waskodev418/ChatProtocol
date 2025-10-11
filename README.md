@@ -1,1 +1,1 @@
-Java version: 17
+Java version: JDK 17
