@@ -1,75 +1,21 @@
 package server;
 
-import communicationChannel.IOCommunication;
-import communicationChannel.Reader;
-import communicationChannel.Writer;
 import protocol.Packet;
+import protocol.ProtocolConstants;
 import protocol.ProtocolController;
-import protocol.ServerPacketManager;
 import protocol.exception.ClientIDException;
 import protocol.exception.DestinationNotFoundException;
 
 import java.io.IOException;
 import java.net.Socket;
 
-public class Service extends IOCommunication<Packet> implements ServerPacketManager, ProtocolController {
+public class Service extends Router{
 
-    private final ConnectionTable TABLE;
-    private final Reader READER;
-    private final Writer WRITER;
-    private final static String SERVER_ID = "@SERVER";
-    
-    public Service(Socket socket, ConnectionTable table) throws IOException{
-        super(socket);
-        TABLE = table;
-        READER = new Reader(socket);
-        WRITER = new Writer(socket);
-        READER.start();
-        WRITER.start();
+	private final String SERVER_ID = (String)ProtocolConstants.serverID.getValore();
+
+    public Service(Socket socket, ConnectionTable table) throws IOException {
+        super(socket, table);
     }
-    
-    /**
-     * Funzione per scrivere al client
-     * 
-     * @param packet da inviare al client
-     */
-    public void write(Packet packet) {
-    	//converte il pacchetto in una stringa
-    	String msg = packet.toString();
-    	WRITER.queue(msg);
-    }
-    
-    /**
-     * Funzione per leggere i messaggi in pendenza del client.
-     * Non è un metodo bloccante.
-     * 
-     * @return il pacchetto inviato dal client oppure null
-     */
-    public Packet read() {
-    	//utilizza tryDequeue() che non è bloccante
-    	String packet = READER.tryDequeue();
-    	
-    	if(packet != null) {
-    		return new Packet(packet);
-    	}else {
-    		return null;
-    	}
-    	
-    }
-    
-    /**
-     * Funzione per terminare in maniera sicura la connessione
-     */
-    public void disconnect() {
-    	//rimuove l'ID del client e se stesso dalla tabella delle connessioni
-    	TABLE.removeRecord(this);
-    	//chiude il socket
-    	closeSocket();
-    }
-    
-//-----------------------------------------------------------------------------------------------------------   
-//Da qui in poi ci sono solo funzioni procedurali strettamente connesse con il run() ------------------------
-//-----------------------------------------------------------------------------------------------------------
 
     /**
      * Funzione per instradare i pacchetti ricevuti dal client
@@ -92,7 +38,7 @@ public class Service extends IOCommunication<Packet> implements ServerPacketMana
      */
     private boolean helloPacketsExchange() {
     	// legge il pacchetto
-    	Packet helloRequest = read(); 
+    	Packet helloRequest = read();
     	
     	//se il pacchetto non esiste oppure non è una hello request allora
     	if(helloRequest == null || !this.isHelloRequest(helloRequest)) {
@@ -158,31 +104,46 @@ public class Service extends IOCommunication<Packet> implements ServerPacketMana
 			write(getSystemPacket(packet.getSource(), "flag non valida"));
 		}
     }
+
+	private void writeToClient(){
+		Packet packet = tryDequeue();
+		if(packet == null){
+			return;
+		}
+
+		write(packet);
+	}
     
     public void run(){
-    	
+
+		int count = 1;
     	//Inizia la connessione aspettandosi un hello packet
-    	if(!helloPacketsExchange()) { // se hello packet non arriva allora
+    	while(!helloPacketsExchange()) { // se hello packet non arriva allora
     		//termina la connessione
-    		disconnect();
-    		return;
+			try {
+				synchronized (this){
+					wait(500 * count);
+				}
+			}catch (InterruptedException e){
+				disconnect();
+				return;
+			}
+
+    		if(++count == 5){
+				disconnect();
+				return;
+			}
     	}
     	
     	//ripete il ciclo all'infinito finché il socket è aperto
     	while(!SOCKET.isClosed()) {
     		
-    		/*
-    		 * Questo thread fa 2 cose
-    		 * 	1 -> legge i messaggi del client e li posiziona nei buffer giusti (fatto)
-    		 * 	2 -> scrive al client i messaggi 
-    		 */
-    		
     		//legge un eventuale messaggio inviato dal client
     		readFromClient();
     		
     		//scrive un messaggio al client
-    	
+			writeToClient();
     	}
-    	
+    	disconnect();
     }
 }

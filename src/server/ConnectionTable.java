@@ -8,28 +8,28 @@ import protocol.exception.DestinationNotFoundException;
 
 public class ConnectionTable {
 
-    private final ArrayList<Service> SERVICE;
+    private final ArrayList<Router> Router;
     private final ArrayList<String> CLIENT_ID;
 
     public ConnectionTable(){
-        SERVICE = new ArrayList<Service>();
+        Router = new ArrayList<Router>();
         CLIENT_ID = new ArrayList<String>();
     }
     
     /**
      * Funzione per aggiungere un record ad una tabella
-     * @param service su cui è connesso il client
+     * @param router su cui è connesso il client
      * @param clientID del client
      * @throws ClientIDException se l'ID del client non è univoco
      */
-    public void addRecord(Service service, String clientID) throws ClientIDException {
+    public void addRecord(Router router, String clientID) throws ClientIDException {
     	synchronized (CLIENT_ID) {
     		//se il l'ID del client non è presente nella tabella allora
     		if(findClientID(clientID) == -1) {
-    			synchronized (SERVICE) {
+    			synchronized (Router) {
     				//aggiungi ID e service
     				CLIENT_ID.add(clientID);
-    				SERVICE.add(service);
+    				Router.add(router);
     			}
     		} else { //altrimenti
     			//lancia eccezione "ID client non è univoco"
@@ -42,26 +42,26 @@ public class ConnectionTable {
      * Funzione per rimuovere un record dalla tabella.
      * Utile quando un servizio chiude il socket.
      * 
-     * @param service che vogliamo eliminare dalla tabella. La funzione rimuove anche il corrispettivo client
+     * @param router che vogliamo eliminare dalla tabella. La funzione rimuove anche il corrispettivo client
      */
-    public void removeRecord(Service service) {
+    public void removeRecord(Router router) {
     	synchronized (CLIENT_ID) {
-			synchronized (SERVICE) {
-				int index = findService(service);
+			synchronized (Router) {
+				int index = findService(router);
 				CLIENT_ID.remove(index);
-				SERVICE.remove(index);
+				Router.remove(index);
 			}
 		}
     }
     
     /**
      * Funzione per trovare la posizione di un servizio nella tabella
-     * @param service da trovare
+     * @param router da trovare
      * @return indice della posizione del servizio (-1 se non è stato trovato)
      */
-    public int findService(Service service) {
-    	synchronized (SERVICE) {
-			return SERVICE.indexOf(service);
+    public int findService(Router router) {
+    	synchronized (Router) {
+			return Router.indexOf(router);
 		}
     }
     
@@ -90,9 +90,8 @@ public class ConnectionTable {
     public void addMessage(Packet packet) throws DestinationNotFoundException{
         int index = findClientID(packet.getDestination());
 
-        synchronized (SERVICE){
-            SERVICE.get(index).queue(packet);
+        synchronized (Router){
+            Router.get(index).queue(packet);
         }
-
     }
 }

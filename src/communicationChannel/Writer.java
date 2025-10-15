@@ -9,11 +9,11 @@ public class Writer extends IOCommunication<String>{
 	private final PrintWriter WRITER;
     public Writer(Socket socket) throws IOException {
         super(socket);
-        WRITER = new PrintWriter(this.SOCKET.getOutputStream());
+        WRITER = new PrintWriter(this.SOCKET.getOutputStream(), true);
     }
 
     public void write(String msg){
-        WRITER.write(msg);
+        WRITER.println(msg);
     }
 
     @Override

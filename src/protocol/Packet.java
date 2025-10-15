@@ -51,6 +51,7 @@ public class Packet {
     }
     
     public String toString() {
-    	return "" + this.flag + "|" + this.destination + "|" + this.source + "|||" + this.payload.replace("|", "/");
+    	return "" + this.flag + "|" + this.destination + "|" + this.source +
+                ((this.payload != null) ? ( "|||" + this.payload.replace("|", "/")) : "");
     }
 }
