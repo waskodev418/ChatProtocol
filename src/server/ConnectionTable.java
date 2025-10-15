@@ -17,7 +17,7 @@ public class ConnectionTable {
     }
     
     /**
-     * Funzione per aggiungere un record ad una tabella
+     * Aggiungere un record ad una tabella
      * @param router su cui è connesso il client
      * @param clientID del client
      * @throws ClientIDException se l'ID del client non è univoco
@@ -41,7 +41,7 @@ public class ConnectionTable {
     }
     
     /**
-     * Funzione per rimuovere un record dalla tabella.
+     * Rimuovere un record dalla tabella.
      * Utile quando un servizio chiude il socket.
      * 
      * @param router che vogliamo eliminare dalla tabella. La funzione rimuove anche il corrispettivo client
@@ -57,7 +57,7 @@ public class ConnectionTable {
     }
     
     /**
-     * Funzione per trovare la posizione di un servizio nella tabella
+     * Trovare la posizione di un servizio nella tabella
      * @param router da trovare
      * @return indice della posizione del servizio (-1 se non è stato trovato)
      */
@@ -68,7 +68,7 @@ public class ConnectionTable {
     }
     
     /**
-     * Funzione per trovare la posizione dell'ID del client nella tabella
+     * Trovare la posizione dell'ID del client nella tabella
      * @param source ID del client da ricercare
      * @return posizione dell'ID
      * @throws DestinationNotFoundException se l'ID non è stato trovato
@@ -84,7 +84,7 @@ public class ConnectionTable {
     }
     
     /**
-     * Funzione per accodare un messaggio per un client specifico
+     * Accodare un messaggio per un client specifico
      * 
      * @param packet il pacchetto da accodare
      * @throws DestinationNotFoundException se la destinazione (ID del client) non è stato trovato
@@ -93,7 +93,7 @@ public class ConnectionTable {
         int index = findClientID(packet.getDestination());
 
         synchronized (Router){
-            Router.get(index).queue(packet);
+            Router.get(index).write(packet);
         }
     }
 }

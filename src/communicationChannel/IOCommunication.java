@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.net.Socket;
 import java.util.ArrayList;
 
-public abstract class IOCommunication<Type> extends Thread{
+public abstract class IOCommunication<Type> extends Communication{
 
-    protected final Socket SOCKET;
+
     
     // memoria buffer tramite la quale il thread può comunicare con gli altri thread
     protected final ArrayList<Type> BUFFER = new ArrayList<Type>();
@@ -17,7 +17,7 @@ public abstract class IOCommunication<Type> extends Thread{
      * @param socket su cui è connessa la comunicazione
      */
     public IOCommunication(Socket socket){
-        this.SOCKET = socket;
+        super(socket);
     }
     
     /**
@@ -28,7 +28,7 @@ public abstract class IOCommunication<Type> extends Thread{
      * @throws IOException se non è possibile creare il socket
      */
     public IOCommunication(String ip, int port) throws IOException {
-        this.SOCKET = new Socket(ip, port);
+        super(ip, port);
     }
     
     /**
@@ -86,15 +86,6 @@ public abstract class IOCommunication<Type> extends Thread{
             //risveglia i thread in waiting su dequeue()
             BUFFER.notifyAll(); 
         }
-    }
-    
-    public void closeSocket() {
-    	try {
-			SOCKET.close();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			throw new RuntimeException("Impossibile chiudere il socket");
-		}
     }
 
     public abstract void run();

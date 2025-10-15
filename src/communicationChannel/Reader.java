@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 
 public class Reader extends IOCommunication<String> {
 
@@ -22,7 +23,11 @@ public class Reader extends IOCommunication<String> {
      * @throws IOException
      */
     public String read() throws IOException {
-        return READER.readLine();
+        try {
+            return READER.readLine();
+        } catch (SocketTimeoutException e) {
+            return null;
+        }
     }
 
     @Override

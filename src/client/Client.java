@@ -8,26 +8,40 @@ import java.net.Socket;
 
 public class Client {
 
-    private final ClientCommunication CLIENT;
+    private final ClientCommunication MEDIUM;
     private final Socket SOCKET;
-
     private final String USER_ID;
 
     public Client(String userID, String ip, int port) throws IOException {
         this.USER_ID = userID;
         this.SOCKET = new Socket(ip, port);
-        this.CLIENT = new ClientCommunication(this.SOCKET, this.USER_ID);
-        this.CLIENT.start();
+        this.MEDIUM = new ClientCommunication(this.SOCKET, this.USER_ID);
+        //Inizia per stabilire la connessione con Hello packet
+        this.MEDIUM.start();
     }
 
+    /**
+     * Funzione utile per inviare un messaggio
+     *
+     * @param destination ID dell'utente di destinazione
+     * @param payload corpo del messaggio da inviare
+     */
     public void write(String destination, String payload){
         write(new Packet(0, destination, USER_ID, payload));
     }
 
+    /**
+     * Funzione utile per inviare un pacchetto generico
+     */
     public void write(Packet packet){
-        this.CLIENT.write(packet);
+        this.MEDIUM.write(packet);
     }
 
+    /**
+     * Disconnessione controllata.
+     *
+     * Invia un pacchetto di disconnessione al server e chiude questo socket associato
+     */
     public synchronized void disconnect(){
         write(PacketManager.getDisconnectionPacket(USER_ID));
         try {
@@ -37,11 +51,20 @@ public class Client {
         }
     }
 
+    /**
+     * Controlla se il socket è chiuso
+     * @return il socket è chiuso?
+     */
     public synchronized boolean isDisconnected(){
         return this.SOCKET.isClosed();
     }
 
+    /**
+     * Legge i messaggi in pendenza nel buffer reader del client.
+     *
+     * @return il pacchetto contenente il messaggio
+     */
     public Packet read(){
-        return this.CLIENT.tryDequeue();
+        return this.MEDIUM.read();
     }
 }

@@ -1,5 +1,8 @@
 package protocol;
 
+/**
+ * Contiene tutte le costanti impiegate per codificare il protocollo
+ */
 public enum ProtocolConstants {
 	
 	chatFlag(0),
@@ -8,6 +11,9 @@ public enum ProtocolConstants {
 	helloPacketFlag(3),
 	rudeGreetingFlag(4),
 	disconnectionFlag(5),
+    fieldDelimiter("\\|"),
+    headerDelimiter("\\|\\|\\|"),
+    broadcastID("@ALL"),
 	serverID("@SERVER");
 	
 	private final Object VALORE;

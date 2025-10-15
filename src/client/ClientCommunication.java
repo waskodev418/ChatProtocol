@@ -17,20 +17,8 @@ public class ClientCommunication extends Forwarder {
     @Override
     public void run() {
 
+        //invia Hello packet al server per iniziare la comunicazione
         Packet helloPacket = PacketManager.getHelloPacket(USER_ID);
         write(helloPacket);
-
-        while(!this.SOCKET.isClosed()){
-
-            //legge
-            Packet packet = read();
-            if(packet != null){
-                if(isDisconnectionPacket(packet)){
-                    disconnect();
-                    break;
-                }
-                queue(packet);
-            }
-        }
     }
 }

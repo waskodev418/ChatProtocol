@@ -18,8 +18,8 @@ public class Packet {
     
     public Packet(String packet){
 		try {
-	    	String[] array = packet.split("\\|\\|\\|");
-	    	String[] header = array[0].split("\\|");
+	    	String[] array = packet.split((String)ProtocolConstants.headerDelimiter.getValore());
+	    	String[] header = array[0].split((String)ProtocolConstants.fieldDelimiter.getValore());
 	   
 	    	this.flag = Integer.parseInt(header[0]);
 	    	this.destination = header[1];

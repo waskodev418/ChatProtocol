@@ -66,10 +66,10 @@ public class Service extends Router{
     }
     
     /**
-     * Funzione che si occupa della lettura e dell'instradamento dei messaggi del client.
+     * Funzione che si occupa dell'instradamento dei messaggi del client.
      * Questa funzione ha solo lo scopo di organizzare meglio il codice.
      */
-    private void readFromClient() {
+    private void routeMessage() {
     	//legge il pacchetto
     	Packet packet = read();
     	if(packet == null) { // se non c'è alcun pacchetto allora
@@ -104,32 +104,23 @@ public class Service extends Router{
 			write(getSystemPacket(packet.getSource(), "flag non valida"));
 		}
     }
-
-	private void writeToClient(){
-		Packet packet = tryDequeue();
-		if(packet == null){
-			return;
-		}
-
-		write(packet);
-	}
     
     public void run(){
 
-		int count = 1;
+		int count = 0;
     	//Inizia la connessione aspettandosi un hello packet
     	while(!helloPacketsExchange()) { // se hello packet non arriva allora
-    		//termina la connessione
+            //aspetta un po' di tempo e poi riprova
 			try {
-				synchronized (this){
-					wait(500 * count);
-				}
+                //l'attesa è utile per sincronizzare il server con il client
+				Thread.sleep(500 * ++count);
 			}catch (InterruptedException e){
 				disconnect();
 				return;
 			}
 
-    		if(++count == 5){
+    		if(count > 5){
+                //termina la connessione
 				disconnect();
 				return;
 			}
@@ -138,11 +129,8 @@ public class Service extends Router{
     	//ripete il ciclo all'infinito finché il socket è aperto
     	while(!SOCKET.isClosed()) {
     		
-    		//legge un eventuale messaggio inviato dal client
-    		readFromClient();
-    		
-    		//scrive un messaggio al client
-			writeToClient();
+    		//instrada i messaggi ricevuti al client corretto
+    		routeMessage();
     	}
     	disconnect();
     }
