@@ -21,18 +21,9 @@ public class ClientCommunication extends Forwarder {
         write(helloPacket);
 
         while(!this.SOCKET.isClosed()){
-            //scrive
-            Packet packet = tryDequeue();
-            if(packet != null){
-                if(isDisconnectionPacket(packet)){
-                    disconnect();
-                    break;
-                }
-                write(packet);
-            }
 
             //legge
-            packet = read();
+            Packet packet = read();
             if(packet != null){
                 if(isDisconnectionPacket(packet)){
                     disconnect();

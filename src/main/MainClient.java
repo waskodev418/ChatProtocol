@@ -18,25 +18,28 @@ public interface MainClient {
             throw new RuntimeException(e);
         }
         while(!client.isDisconnected()){
-            String payload = Tastiera.leggiStringa("messaggio: ");
-            String destinazione = Tastiera.leggiStringa("destinazione: ");
-            client.write(destinazione, payload);
 
-            System.out.println("ricerca di nuovi messaggi ...");
+            System.out.println("ricerca di nuovi messaggi ...\n");
 
             Packet packet = client.read();
             if(packet != null){
                 display(packet);
             }
+
+
+            String payload = Tastiera.leggiStringa("messaggio: ");
+            String destinazione = Tastiera.leggiStringa("destinazione: ");
+            client.write(destinazione, payload);
         }
     }
+
     public static void display(Packet packet){
         int flag = packet.getFlag();
         String destination = packet.getDestination();
         String source = packet.getSource();
         String payLoad = packet.getPayload();
 
-        System.out.println("flag: " + flag +"\n destination: " +destination + "\n sorgente: "
-                + source +"\n messaggio: " + payLoad + "\n ---fine--- \n");
+        System.out.println("\nflag: " + flag +"\n destination: " +destination + "\n sorgente: "
+                + source +"\n messaggio: " + payLoad + "\n ---fine messaggio--- \n");
     }
 }

@@ -1,7 +1,6 @@
 package main;
 
 import server.Server;
-
 import java.io.IOException;
 
 public class MainServer {
@@ -23,12 +22,10 @@ public class MainServer {
     public static void wait(int ms){
         Object lock = new Object();
 
-        synchronized (lock){
-            try {
-                lock.wait(ms);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
     }
 }

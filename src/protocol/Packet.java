@@ -18,8 +18,8 @@ public class Packet {
     
     public Packet(String packet){
 		try {
-	    	String[] array = packet.split("|||");
-	    	String[] header = array[0].split("|");
+	    	String[] array = packet.split("\\|\\|\\|");
+	    	String[] header = array[0].split("\\|");
 	   
 	    	this.flag = Integer.parseInt(header[0]);
 	    	this.destination = header[1];
@@ -51,7 +51,7 @@ public class Packet {
     }
     
     public String toString() {
-    	return "" + this.flag + "|" + this.destination + "|" + this.source +
-                ((this.payload != null) ? ( "|||" + this.payload.replace("|", "/")) : "");
+    	return "" + this.flag + "|" + this.destination + "|" + this.source + "|||" +
+                ((this.payload != null) ? ( this.payload.replace("|", "/")) : "");
     }
 }

@@ -1,20 +1,48 @@
-Di seguito si trova la descrizione del protocollo utilizzato nella comunicazione di questo progetto java.
+# 📡 Specifiche del protocollo
 
-Il protocollo in questione utilizza il livello di trasporto TCP dunque ogni pacchetto inviato verrà considerato come
-arrivato a destinazione. In altre parole, se il pacchetto non giunge a destinazione non è colpa del protocollo ma del TCP: rifatevela con l'IETF.
+Di seguito si trova la descrizione del **protocollo di comunicazione** utilizzato in questo progetto Java.
 
-Il pacchetto deve essere composto da un header con le seguenti informazioni:
-	-> **flag**: un numero intero che indica il tipo di pacchetto
-		0 => comunicazione tra client (normale sistema di chat)
-		1 => comunicazione speciale del server come, il tipo di comunicazione viene specificato nel payload.
-		2 => ping, generico messaggio di controllo della connessione privo di payload 
-			 ma che necessita di un'altra risposta ping
-		3 => Hello packet, il client invia un pacchetto privo di payload per indicare il suo ID al server.
-			 nota: deve essere il primo messaggio della comunicazione altrimenti il server chiude il socket.
-		4 => Rude greeting, il client ha un ID che non è valido.
-		5 => segnala che il client (o il server) si disconnette, non richiede il payload.
-	-> **destination**: ID del client di destinazione
-	-> **source**: ID del client mittente
+Il protocollo si basa sul livello di trasporto **TCP**, dunque ogni pacchetto inviato è garantito come consegnato correttamente (*affidabilità garantita da TCP*).
+> ⚠ Se un pacchetto non arriva, **non è colpa del protocollo**, ma di TCP: prendetevela con l’IETF.
 
-L'ID del server è la parola chiave "@SERVER" in maiuscolo e "@ALL" è per il broadcast. 
-Un ID valido non può contentere il carattere "|" e deve essere univoco.
+---
+
+##  Header del pacchetto
+
+Ogni pacchetto è composto da un **header** con le seguenti informazioni:
+
+###  `flag` (intero): tipo di pacchetto
+
+| Flag | Nome           | Descrizione                                                                 |
+|------|----------------|-----------------------------------------------------------------------------|
+| `0`  | `Chat`         | Messaggio di chat standard tra client                                      |
+| `1`  | `Sysmsg`       | Messaggio speciale inviato dal server (il significato è nel payload)       |
+| `2`  | `Ping`         | Messaggio di controllo (senza payload), richiede risposta con altro `Ping` |
+| `3`  | `Hello`        | Messaggio iniziale del client per identificarsi (obbligatorio all'avvio)   |
+| `4`  | `Rude greeting`| Il client ha fornito un ID **non valido**                                  |
+| `5`  | `Disconnect`   | Segnala la disconnessione di un client o del server (senza payload)         |
+
+>  **Nota:** Il pacchetto `Hello` deve essere **il primo messaggio** inviato dal client, altrimenti il server **chiude il socket**.
+
+---
+
+###  `destination` (stringa): ID del destinatario
+
+- Identificatore del client a cui è destinato il pacchetto.
+- Per inviare un messaggio **a tutti**, usare `@ALL`.
+- Per inviare al **server**, usare `@SERVER`.
+
+###  `source` (stringa): ID del mittente
+
+- Identificatore del client che ha inviato il pacchetto.
+
+> ️ Un ID **valido**:
+> - Non può contenere il carattere `|`
+> - Deve essere **univoco**
+
+---
+
+## Formato serializzato del pacchetto
+> # <p align="center">  `flag` | `destination` | `source` ||| `payload` </p>
+
+---

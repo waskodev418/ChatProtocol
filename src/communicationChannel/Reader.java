@@ -32,7 +32,8 @@ public class Reader extends IOCommunication<String> {
 				queue(read());
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
-				throw new RuntimeException("lettura fallita");
+                closeSocket();
+				throw new RuntimeException("lettura fallita. Socket chiuso");
 			}
         }
     }

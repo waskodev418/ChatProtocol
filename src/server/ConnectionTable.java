@@ -25,16 +25,18 @@ public class ConnectionTable {
     public void addRecord(Router router, String clientID) throws ClientIDException {
     	synchronized (CLIENT_ID) {
     		//se il l'ID del client non è presente nella tabella allora
-    		if(findClientID(clientID) == -1) {
+
+            try{
+                findClientID(clientID);
+            }catch (DestinationNotFoundException e){
     			synchronized (Router) {
     				//aggiungi ID e service
     				CLIENT_ID.add(clientID);
     				Router.add(router);
     			}
-    		} else { //altrimenti
-    			//lancia eccezione "ID client non è univoco"
-    			throw new ClientIDException();
+                return;
     		}
+            throw new ClientIDException();
 		}
     }
     

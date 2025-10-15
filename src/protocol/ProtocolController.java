@@ -5,7 +5,7 @@ public interface ProtocolController {
 	String SERVER_ID = (String)ProtocolConstants.serverID.getValore();
 	
 	static boolean isIDValid(String ID) {
-		if(ID.contains("|") || ID.isBlank() || ID.equals(SERVER_ID)) {
+		if(ID.contains("\\|") || ID.isBlank() || ID.equals(SERVER_ID)) {
 			return false;
 		}
 		return true;

@@ -42,6 +42,6 @@ public class Client {
     }
 
     public Packet read(){
-        return this.CLIENT.read();
+        return this.CLIENT.tryDequeue();
     }
 }
