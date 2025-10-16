@@ -1,7 +1,6 @@
-package protocol;
+package client;
 
 import communicationChannel.Communication;
-import communicationChannel.IOCommunication;
 import communicationChannel.Reader;
 import communicationChannel.Writer;
 import protocol.Packet;
@@ -32,7 +31,7 @@ public abstract class Forwarder extends Communication implements ServerPacketMan
     public void write(Packet packet) {
         //converte il pacchetto in una stringa
         String msg = packet.toString();
-        WRITER.queue(msg);
+        WRITER.enqueue(msg);
     }
 
     /**
@@ -43,13 +42,7 @@ public abstract class Forwarder extends Communication implements ServerPacketMan
      */
     public Packet read() {
         //utilizza tryDequeue() che non è bloccante
-        String packet = READER.tryDequeue();
-
-        if(packet != null) {
-            return new Packet(packet);
-        }else {
-            return null;
-        }
+        return READER.tryDequeue();
     }
 
     /**
@@ -60,8 +53,7 @@ public abstract class Forwarder extends Communication implements ServerPacketMan
      */
     public Packet safeRead() {
         //utilizza tryDequeue() che non è bloccante
-        String packet = READER.dequeue();
-        return new Packet(packet);
+        return READER.dequeue();
     }
 
 }

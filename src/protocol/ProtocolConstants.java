@@ -13,6 +13,7 @@ public enum ProtocolConstants {
 	disconnectionFlag(5),
     fieldDelimiter("\\|"),
     headerDelimiter("\\|\\|\\|"),
+    packetLeasing(10),
     broadcastID("@ALL"),
 	serverID("@SERVER");
 	

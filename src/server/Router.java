@@ -1,6 +1,6 @@
 package server;
 
-import protocol.Forwarder;
+import client.Forwarder;
 
 import java.io.IOException;
 import java.net.Socket;

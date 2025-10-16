@@ -1,6 +1,5 @@
 package client;
 
-import protocol.Forwarder;
 import protocol.Packet;
 import protocol.PacketManager;
 

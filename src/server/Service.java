@@ -83,16 +83,7 @@ public class Service extends Router{
     		
     		//lo instrada verso il client corretto
 			routing(packet); 
-			
-		} else if(isPingPacket(packet)) {
-			//se è un ping
-			if(isPacketForMe(packet, SERVER_ID)) { // se è per il server allora
-				//risponde con un altro ping
-				write(getPingPacket(packet.getSource())); 
-			} else { // se non è per il server allora
-				//instrada il pacchetto
-				routing(packet); 
-			}
+
 		} else if(isDisconnectionPacket(packet)) { // se è un pacchetto di disconnessione allora
 			// invia un pacchetto di disconnession a sua volta
 			write(getDisconnectionPacket(packet.getSource())); 

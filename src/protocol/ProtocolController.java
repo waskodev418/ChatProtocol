@@ -31,8 +31,8 @@ public interface ProtocolController {
 	default boolean isHelloRequest(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.helloPacketFlag.getValore());
 	}
-	
-	default boolean isRudeGreetingPacket(Packet packet) {
+
+    default boolean isRudeGreetingPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.rudeGreetingFlag.getValore());
 	}
 	
