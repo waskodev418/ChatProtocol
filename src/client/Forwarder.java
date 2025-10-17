@@ -10,7 +10,7 @@ import protocol.ServerPacketManager;
 import java.io.IOException;
 import java.net.Socket;
 
-public abstract class Forwarder extends Communication implements ServerPacketManager, ProtocolController {
+public abstract class Forwarder extends Communication {
 
     protected final Reader READER;
     protected final Writer WRITER;

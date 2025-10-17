@@ -15,8 +15,10 @@ public class MainServer {
             throw new RuntimeException(e);
         }
         server.startListen();
+        System.out.println("Server in ascolto sulla porta: " + port);
         //wait(30000);
         //server.stopListening();
+        //System.out.println("Server non e' piu' in ascolto sulla porta: " + port);
     }
 
     public static void wait(int ms){

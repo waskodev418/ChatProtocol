@@ -1,5 +1,11 @@
 package server;
 
+import protocol.Packet;
+import server.connectionTable.utils.AddToTable;
+import server.connectionTable.ConnectionTable;
+import server.connectionTable.utils.RemoveFromTable;
+import server.utils.Service;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -15,17 +21,32 @@ public class Server {
         this.TABLE = new ConnectionTable();
     }
 
-    public synchronized void listening() throws IOException {
+    /**
+     * Accetta una connessione
+     * @throws IOException per problemi relativi al socket durante l'attesa di una connessione
+     */
+    public synchronized void listen() throws IOException {
         Socket socket = this.SERVER_SOCKET.accept();
-        new Service(socket, TABLE).start();
+
+        //carica le funzioni della classe table da referenziare nel costruttore della classe "Service"
+        AddToTable addToTable = TABLE::addRecord;
+        RemoveFromTable removeFromTable = TABLE::removeRecord;
+
+        //crea un istanza della classe Service e mette in esecuzione il thread associato
+        new Service(socket, TABLE, addToTable, removeFromTable).start();
     }
 
-    public boolean isListening(){
-        synchronized (isListening){
-            return (isListening);
-        }
+    /**
+     * Controlla se il server è in ascolto
+     * @return se il server accetta le connessioni
+     */
+    public synchronized boolean isListening(){
+        return isListening;
     }
 
+    /**
+     * Inizia l'ascolto sulla porta indicata nel costruttore
+     */
     public synchronized void startListen(){
 
         if(isListening){
@@ -38,7 +59,7 @@ public class Server {
             public void run() {
                 while(Server.this.isListening()){
                     try {
-                        Server.this.listening();
+                        Server.this.listen();
                     } catch (IOException e) {
                         break;
                     }
@@ -47,9 +68,19 @@ public class Server {
         }).start();
     }
 
-    public void stopListening(){
-        synchronized (isListening){
-            isListening = false;
-        }
+    /**
+     * Smette di ascoltare sulla porta indicata nel costruttore
+     */
+    public synchronized void stopListening(){
+        isListening = false;
+    }
+
+    /**
+     * Ferma il server e tutti i thread al suo servizio.
+     * Questo metodo non è reversibile
+     */
+    public synchronized void turnOff(){
+        startListen();
+        TABLE.killAllRouters();
     }
 }

@@ -2,6 +2,7 @@ package client;
 
 import protocol.Packet;
 import protocol.PacketManager;
+import protocol.ProtocolConstants;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -37,13 +38,17 @@ public class Client {
         this.MEDIUM.write(packet);
     }
 
+    public void ping(){
+        write(PacketManager.getPingPacket("@SERVER", USER_ID));
+    }
+
     /**
      * Disconnessione controllata.
      *
      * Invia un pacchetto di disconnessione al server e chiude questo socket associato
      */
     public synchronized void disconnect(){
-        write(PacketManager.getDisconnectionPacket(USER_ID));
+        write(PacketManager.getDisconnectionPacket((String)ProtocolConstants.serverID.getValore(), USER_ID));
         try {
             this.SOCKET.close();
         } catch (IOException e) {

@@ -7,6 +7,9 @@ import java.io.IOException;
 
 public interface MainClient {
 
+    /**
+     * DISCLAIMER: Il client è solo un'implementazione di prova per testare il server
+     */
     public static void client(){
         String userName = Tastiera.leggiStringa("Username utente: ");
         String ip = "127.0.0.1";
@@ -17,8 +20,10 @@ public interface MainClient {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
         while(!client.isDisconnected()){
 
+            client.ping(); //ping per mantenere attiva la connessione
             System.out.println("ricerca di nuovi messaggi ...\n");
 
             Packet packet = client.read();
@@ -26,10 +31,11 @@ public interface MainClient {
                 display(packet);
             }
 
-
-            String payload = Tastiera.leggiStringa("messaggio: ");
-            String destinazione = Tastiera.leggiStringa("destinazione: ");
-            client.write(destinazione, payload);
+            String destinazione = Tastiera.leggiStringa("destinazione (invio per non scrivere): ");
+            if(!destinazione.isBlank()){
+                String payload = Tastiera.leggiStringa("messaggio: ");
+                client.write(destinazione, payload);
+            }
         }
     }
 
@@ -39,7 +45,7 @@ public interface MainClient {
         String source = packet.getSource();
         String payLoad = packet.getPayload();
 
-        System.out.println("\nflag: " + flag +"\n destination: " +destination + "\n sorgente: "
-                + source +"\n messaggio: " + payLoad + "\n ---fine messaggio--- \n");
+        System.out.println("\n flag: " + flag +"\n destination: " +destination + "\n sorgente: "
+                + source +"\n messaggio: " + payLoad + "\n---------------\n");
     }
 }

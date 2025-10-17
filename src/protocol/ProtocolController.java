@@ -15,28 +15,28 @@ public interface ProtocolController {
 		return (packet.getDestination().equals(myID));
 	}
 
-	default boolean isChatPacket(Packet packet) {
+	static boolean isChatPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.chatFlag.getValore());
 	}
-	
-	default boolean isSystemPacket(Packet packet) {
+
+    static boolean isSystemPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.systemFlag.getValore() 
 				&& packet.getSource() == SERVER_ID);
 	}
-	
-	default boolean isPingPacket(Packet packet) {
+
+    static boolean isPingPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.pingFlag.getValore());
 	}
-	
-	default boolean isHelloRequest(Packet packet) {
+
+    static boolean isHelloRequest(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.helloPacketFlag.getValore());
 	}
 
-    default boolean isRudeGreetingPacket(Packet packet) {
+    static boolean isRudeGreetingPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.rudeGreetingFlag.getValore());
 	}
-	
-	default boolean isDisconnectionPacket(Packet packet) {
+
+    static boolean isDisconnectionPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.disconnectionFlag.getValore());
 	}
 }
