@@ -17,7 +17,7 @@ public class Client {
         this.USER_ID = userID;
         this.SOCKET = new Socket(ip, port);
         this.MEDIUM = new ClientCommunication(this.SOCKET, this.USER_ID);
-        //Inizia per stabilire la connessione con Hello packet
+        //stabilisce la connessione con un Hello packet
         this.MEDIUM.start();
     }
 
@@ -36,10 +36,6 @@ public class Client {
      */
     public void write(Packet packet){
         this.MEDIUM.write(packet);
-    }
-
-    public void ping(){
-        write(PacketManager.getPingPacket("@SERVER", USER_ID));
     }
 
     /**

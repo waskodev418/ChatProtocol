@@ -21,21 +21,28 @@ public interface MainClient {
             throw new RuntimeException(e);
         }
 
-        while(!client.isDisconnected()){
+        try {
+            while (!client.isDisconnected()) {
 
-            client.ping(); //ping per mantenere attiva la connessione
-            System.out.println("ricerca di nuovi messaggi ...\n");
+                System.out.println("ricerca di nuovi messaggi ...\n");
 
-            Packet packet = client.read();
-            if(packet != null){
-                display(packet);
+                Packet packet = client.read();
+                do {
+
+                    if (packet != null) {
+                        display(packet);
+                    }
+                    packet = client.read();
+                } while (packet != null);
+
+                String destinazione = Tastiera.leggiStringa("destinazione (invio per non scrivere): ");
+                if (!destinazione.isBlank()) {
+                    String payload = Tastiera.leggiStringa("messaggio: ");
+                    client.write(destinazione, payload);
+                }
             }
-
-            String destinazione = Tastiera.leggiStringa("destinazione (invio per non scrivere): ");
-            if(!destinazione.isBlank()){
-                String payload = Tastiera.leggiStringa("messaggio: ");
-                client.write(destinazione, payload);
-            }
+        } finally {
+            client.disconnect();
         }
     }
 

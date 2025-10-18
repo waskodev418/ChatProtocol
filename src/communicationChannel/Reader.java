@@ -46,7 +46,7 @@ public class Reader extends IOCommunication<Packet> {
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
                 closeSocket();
-				throw new RuntimeException("lettura fallita. Socket chiuso");
+				throw new RuntimeException("comunicazione terminata");
 			}
         }
     }

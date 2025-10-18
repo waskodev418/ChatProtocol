@@ -101,6 +101,7 @@ public class Service extends ServerReader {
                 if (ProtocolController.isPingPacket(packet) && packet.getDestination().equals(SERVER_ID)) {
                     write(PacketManager.getPingPacket(packet.getSource(), SERVER_ID));
                 } else {
+                    //accoda il messaggio per essere instradato
                     enqueue(packet);
                 }
             }
@@ -108,9 +109,9 @@ public class Service extends ServerReader {
             throw new RuntimeException("Client IDLE");
         } catch (IOException e) {
             // TODO Auto-generated catch block
-            throw new RuntimeException("Errore di lettura, socket chiuso");
+            throw new RuntimeException("Comunicazione terminata");
         } catch (Exception e) {
-            throw new RuntimeException("Hello Packet Exchange fallita. Socket chiuso");
+            throw new RuntimeException("Hello Packet Exchange fallita. Comunicazione terminata");
         }
         finally {
             disconnect();

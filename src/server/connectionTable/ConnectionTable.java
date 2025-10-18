@@ -2,6 +2,7 @@ package server.connectionTable;
 
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import communicationChannel.Buffer;
 import protocol.Packet;
@@ -15,6 +16,7 @@ public class ConnectionTable extends Buffer<Packet> {
     private final HashMap<String, ServerReader> TABLE;
     private int threshold = 50;
     private final LinkedList<Router> ROUTER = new LinkedList<>();
+    private final ReentrantReadWriteLock LOCK = new ReentrantReadWriteLock();
 
     public ConnectionTable(){
         TABLE = new HashMap<>();
@@ -25,8 +27,11 @@ public class ConnectionTable extends Buffer<Packet> {
      * @return il numero di record della tabella
      */
     public int getSize(){
-        synchronized (TABLE){
+        try {
+            LOCK.readLock().lock();
             return TABLE.size();
+        }finally {
+            LOCK.readLock().unlock();
         }
     }
 
@@ -79,13 +84,13 @@ public class ConnectionTable extends Buffer<Packet> {
      * @throws DestinationNotFoundException quando la destinazione non è stata trovata
      */
     public void lookup(Packet packet) throws DestinationNotFoundException{
-
-        synchronized (TABLE){
-            try{
-                TABLE.get(packet.getDestination()).write(packet);
-            }catch (NullPointerException e){
-                throw new DestinationNotFoundException();
-            }
+        try{
+            LOCK.readLock().lock();
+            TABLE.get(packet.getDestination()).write(packet);
+        }catch (NullPointerException e){
+            throw new DestinationNotFoundException();
+        } finally {
+            LOCK.readLock().unlock();
         }
     }
 
@@ -95,14 +100,18 @@ public class ConnectionTable extends Buffer<Packet> {
      * @throws ClientIDException quando il client da aggiungere ha un ID già presente nella tabella
      */
     public void addRecord(ServerReader client) throws ClientIDException{
-        String key = client.getClientID();
+        try{
+            LOCK.writeLock().lock();
+            String key = client.getClientID();
 
-        if(TABLE.containsKey(key)){
-            throw new ClientIDException();
-        }
-        synchronized (TABLE){
+            if(TABLE.containsKey(key)){
+                throw new ClientIDException();
+            }
             TABLE.put(key, client);
+        }finally {
+            LOCK.writeLock().unlock();
         }
+
     }
 
     /**
@@ -110,8 +119,11 @@ public class ConnectionTable extends Buffer<Packet> {
      * @param userID ID del client da rimouvere
      */
     public void removeRecord(String userID){
-        synchronized (TABLE){
+        try{
+            LOCK.writeLock().lock();
             TABLE.remove(userID);
+        }finally {
+            LOCK.writeLock().unlock();
         }
     }
 
