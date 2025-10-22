@@ -98,9 +98,12 @@ public class ConnectionTable extends Buffer<Packet> {
      * Inoltra il pacchetto a tutti i client connessi
      * @param packet il messaggio da instradare
      */
-    public void broadcast(Packet packet){
+    public void broadcast(Packet packet) throws DestinationNotFoundException{
         try{
             LOCK.readLock().lock();
+            if (TABLE.size() == 1){
+                throw new DestinationNotFoundException("Nessun'altro client connesso");
+            }
             TABLE.forEach((String key, ServerReader record) ->{
                 if(!packet.getSource().equals(key)){
                     record.write(packet);

@@ -31,6 +31,13 @@ public class Router extends Thread {
         isRunning = false;
     }
 
+    /**
+     * Funzione per instradare il pacchetto nella tabella {@link server.connectionTable.ConnectionTable}
+     *
+     * @param packet il pacchetto da instradare
+     * @throws DestinationNotFoundException se non viene trovato il client corrispondente nella tabella
+     * @throws ProtocolException se le flag del pacchetto non sono accettate
+     */
     public void lookup(Packet packet) throws DestinationNotFoundException, ProtocolException {
         if (ProtocolController.isDiscoveryPacket(packet)) {
             TABLE.broadcast(packet);
@@ -48,7 +55,7 @@ public class Router extends Thread {
             try{
                 //instrada il pacchetto alla coda di scrittura del socket corretto
                 lookup(packet);
-            } catch (DestinationNotFoundException | ProtocolException e) { //destinazione non trovata
+            } catch (DestinationNotFoundException | ProtocolException e) { //destinazione non trovata oppure errori con i flag
                 try {
                     //invia il pacchetto di errore al client sorgente
                     TABLE.lookup(PacketManager.getSystemPacket(packet.getSource(), e.getMessage()));
@@ -56,7 +63,7 @@ public class Router extends Thread {
                     throw new RuntimeException("Client disconnesso");
                 }
             }
-            TABLE.slowStartControl();
+            TABLE.slowStartControl(); //per eventualmente incrementare il numero di routers
         }
     }
 }

@@ -21,6 +21,10 @@ public class Client {
         this.MEDIUM.start();
     }
 
+    public String getUserID(){
+        return USER_ID;
+    }
+
     /**
      * Funzione utile per inviare un messaggio
      *
