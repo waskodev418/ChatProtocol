@@ -32,14 +32,12 @@ public class Router extends Thread {
     }
 
     public void lookup(Packet packet) throws DestinationNotFoundException, ProtocolException {
-        if(packet.getDestination().equals((String) ProtocolConstants.broadcastID.getValore())){
-            if (ProtocolController.isHelloPacket(packet)){
-                TABLE.broadcast(packet);
-            } else {
-                throw new ProtocolException();
-            }
-        } else {
+        if (ProtocolController.isDiscoveryPacket(packet)) {
+            TABLE.broadcast(packet);
+        } else if (ProtocolController.isChatPacket(packet)) {
             TABLE.lookup(packet);
+        } else {
+            throw new ProtocolException();
         }
     }
 

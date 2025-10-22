@@ -31,6 +31,9 @@ public interface ProtocolController {
     static boolean isHelloPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.helloPacketFlag.getValore());
 	}
+	static boolean isDiscoveryPacket(Packet packet){
+		return (isHelloPacket(packet) && packet.getDestination().equals(ProtocolConstants.broadcastID.getValore()));
+	}
 
     static boolean isRudeGreetingPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.rudeGreetingFlag.getValore());
