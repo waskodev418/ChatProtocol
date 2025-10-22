@@ -13,14 +13,14 @@ Ogni pacchetto è composto da un **header** con le seguenti informazioni:
 
 ###  `flag` (intero): tipo di pacchetto
 
-| Flag | Nome           | Descrizione                                                                                                  |
-|------|----------------|--------------------------------------------------------------------------------------------------------------|
-| `0`  | `Chat`         | Messaggio di chat standard tra client                                                                        |
-| `1`  | `Sysmsg`       | Messaggio speciale inviato dal server (il significato è nel payload)                                         |
+| Flag | Nome           | Descrizione                                                                                                 |
+|------|----------------|-------------------------------------------------------------------------------------------------------------|
+| `0`  | `Chat`         | Messaggio di chat standard tra client                                                                       |
+| `1`  | `Sysmsg`       | Messaggio speciale inviato dal server (il significato è nel payload)                                        |
 | `2`  | `Ping`         | Messaggio di controllo (senza payload), richiede risposta con altro `Ping` e resetta il `leasing time` [^1] |
-| `3`  | `Hello`        | Messaggio iniziale del client per identificarsi (obbligatorio all'avvio)                                     |
-| `4`  | `Rude greeting`| Il client ha fornito un ID **non valido**                                                                    |
-| `5`  | `Disconnect`   | Segnala la disconnessione di un client o del server (senza payload)                                          |
+| `3`  | `Hello`        | Messaggio utile per l'identificazione o per inviare **messaggi broadcast di discovery**                     |
+| `4`  | `Rude greeting`| Il client ha fornito un ID **non valido**                                                                   |
+| `5`  | `Disconnect`   | Segnala la disconnessione di un client o del server (senza payload)                                         |
 
 [^1]: il server chiude la connessione se il client non invia almeno un ping ogni minuto.
 
@@ -32,6 +32,7 @@ Ogni pacchetto è composto da un **header** con le seguenti informazioni:
 
 - Identificatore del client a cui è destinato il pacchetto.
 - Per inviare al **server**, usare `@SERVER`.
+- Per inviare un messaggio **broadcast**, usare `@ALL`.
 
 ###  `source` (stringa): ID del mittente
 

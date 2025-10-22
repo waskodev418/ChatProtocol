@@ -36,7 +36,7 @@ public class Service extends ServerReader {
         Packet helloRequest = read();
 
         //se il pacchetto non esiste oppure non è una hello request allora
-        if(helloRequest == null || !ProtocolController.isHelloRequest(helloRequest)) {
+        if(helloRequest == null || !ProtocolController.isHelloPacket(helloRequest)) {
             return false;
         }
 
@@ -96,7 +96,6 @@ public class Service extends ServerReader {
                     write(PacketManager.getSystemPacket(clientID, "Sorgente diversa dall'ID"));
                     continue;
                 }
-
                 //Se il pacchetto è un ping per il server risponde subito
                 if (ProtocolController.isPingPacket(packet) && packet.getDestination().equals(SERVER_ID)) {
                     write(PacketManager.getPingPacket(packet.getSource(), SERVER_ID));

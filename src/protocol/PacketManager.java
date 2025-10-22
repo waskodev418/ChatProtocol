@@ -47,8 +47,14 @@ public interface PacketManager {
      * @param source -> la sorgente da cui proviene il messaggio, sarà per il server l'ID del client
      * @return un {@link Packet}
      */
-	public static Packet getHelloPacket(String source) {
+	public static Packet getHelloRequestPacket(String source) {
 		return new Packet((int)ProtocolConstants.helloPacketFlag.getValore(), SERVER_ID, source, null);
+	}
+	public static Packet getHelloDiscoveryPacket(String source) {
+		return new Packet((int)ProtocolConstants.helloPacketFlag.getValore(), (String)ProtocolConstants.broadcastID.getValore(), source, null);
+	}
+	public static Packet getHelloPacket(String destination, String source) {
+		return new Packet((int)ProtocolConstants.helloPacketFlag.getValore(), destination, source, null);
 	}
 
     /**

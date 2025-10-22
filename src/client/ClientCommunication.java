@@ -19,7 +19,7 @@ public class ClientCommunication extends Forwarder {
     @Override
     public void run() {
         //invia Hello packet al server per iniziare la comunicazione
-        Packet helloPacket = PacketManager.getHelloPacket(USER_ID);
+        Packet helloPacket = PacketManager.getHelloRequestPacket(USER_ID);
         write(helloPacket);
 
         //effettua un ping in maniera periodica

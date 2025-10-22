@@ -28,7 +28,7 @@ public interface ProtocolController {
 		return (packet.getFlag() == (int)ProtocolConstants.pingFlag.getValore());
 	}
 
-    static boolean isHelloRequest(Packet packet) {
+    static boolean isHelloPacket(Packet packet) {
 		return (packet.getFlag() == (int)ProtocolConstants.helloPacketFlag.getValore());
 	}
 
