@@ -15,7 +15,7 @@
 
 > versione java: `JDK 17`
 
-<hr>
+---
 
 #### Descrizione
 Semplice programma per la gestione di un server di chat.
